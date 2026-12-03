@@ -74,12 +74,12 @@ public class AiExtractionService : IAiExtractionService
                 // مؤقت: حد الطلبات أو مهلة أو خطأ في الخادم
                 var retryable = status == 429 || status == 408 || status >= 500;
 
-                // تشخيص مؤقت: قراءة رد Google لمعرفة سبب الخطأ (احذفي هذا بعد الإصلاح)
+                // رد Google يُسجَّل في السجل فقط، ولا يُعاد للمستخدم
                 var errBody = await resp.Content.ReadAsStringAsync(ct);
-                if (errBody.Length > 300) errBody = errBody[..300];
-
+                if (errBody.Length > 500) errBody = errBody[..500];
                 _logger.LogWarning("Extraction request returned {Status}: {Body}", status, errBody);
-                return ExtractionResult.Fail($"HTTP {status}: {errBody}", retryable);
+
+                return ExtractionResult.Fail($"HTTP {status}", retryable);
             }
 
             var raw = await resp.Content.ReadAsStringAsync(ct);
