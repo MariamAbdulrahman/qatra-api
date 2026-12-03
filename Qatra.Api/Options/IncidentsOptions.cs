@@ -12,4 +12,7 @@ public class IncidentsOptions
 
     /// حادثة لم تتلقَّ بلاغاً منذ هذه الساعات تُغلق تلقائياً بحالة Expired
     public int ExpirationHours { get; set; } = 72;
+
+    /// الحد الأدنى لعدد الأجهزة المختلفة لترقية الحادثة تلقائياً من New إلى Confirmed
+    public int ConfirmMinDevices { get; set; } = 3;
 }

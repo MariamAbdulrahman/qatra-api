@@ -65,10 +65,16 @@ public class IncidentMergingService : IIncidentMergingService
 
         incident.UrgentHealth = IsUrgentHealth(issueType, incident.DistinctDevices);
 
+        // ترقية تلقائية من New إلى Confirmed عند بلوغ الحد الأدنى للأجهزة أو وجود خطر صحي عاجل
+        if (incident.Status == IncidentStatus.New &&
+            (incident.DistinctDevices >= _opts.ConfirmMinDevices || incident.UrgentHealth))
+        {
+            incident.Status = IncidentStatus.Confirmed;
+        }
+
         report.IncidentId = incident.Id;
         await _db.SaveChangesAsync(ct);
     }
-
     // ----------------------------------------------------------------
     // إنشاء حادثة جديدة
     // ----------------------------------------------------------------
