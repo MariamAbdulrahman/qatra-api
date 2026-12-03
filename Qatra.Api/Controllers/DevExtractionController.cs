@@ -10,9 +10,20 @@ public record ExtractRequest(string Text);
 public class DevExtractionController : ControllerBase
 {
     private readonly IAiExtractionService _svc;
-    public DevExtractionController(IAiExtractionService svc) => _svc = svc;
+    private readonly IWebHostEnvironment _env;
+
+    public DevExtractionController(IAiExtractionService svc, IWebHostEnvironment env)
+    {
+        _svc = svc;
+        _env = env;
+    }
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] ExtractRequest request, CancellationToken ct)
-        => Ok(await _svc.ExtractAsync(request.Text, ct));
+    {
+        if (!_env.IsDevelopment())
+            return NotFound();
+
+        return Ok(await _svc.ExtractAsync(request.Text, ct));
+    }
 }
